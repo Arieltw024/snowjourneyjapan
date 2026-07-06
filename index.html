@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="scroll-smooth">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>SnowJourney Japan Private Ski & Snowboard Lessons</title>
+    
+    <link rel="icon" href="https://snowjourneyjapan.com/wp-content/uploads/2026/05/cropped-Gemini_Generated_Image_vy8nbevy8nbevy8n-32x32.png" sizes="32x32">
+    <link rel="icon" href="https://snowjourneyjapan.com/wp-content/uploads/2026/05/cropped-Gemini_Generated_Image_vy8nbevy8nbevy8n-192x192.png" sizes="192x192">
+    <link rel="apple-touch-icon" href="https://snowjourneyjapan.com/wp-content/uploads/2026/05/cropped-Gemini_Generated_Image_vy8nbevy8nbevy8n-180x180.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                        en: ['"Montserrat"', 'sans-serif'],
+                    },
+                    colors: {
+                        'chase-dark': '#0B1E36',
+                        'chase-gold': '#c89664',
+                        'chase-orange': '#F05A28'
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            -webkit-font-smoothing: antialiased;
+            background-color: #0b1e36;
+            color: #ffffff;
+        }
+        canvas#snow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+        .fu { opacity: 0; transform: translateY(36px); transition: opacity .7s ease, transform .7s ease; }
+        .fu.on { opacity: 1; transform: translateY(0); }
+        .fade-in-up {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .fade-in-up.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="antialiased font-sans">
+
+    <header class="bg-chase-dark/75 backdrop-blur-lg text-white sticky top-0 z-40 border-b border-white/10 px-6 py-4 flex justify-between items-center transition-all duration-300">
+        <div class="flex items-center gap-2.5 group cursor-pointer">
+            <svg class="w-6 h-6 text-chase-gold transition-transform duration-500 group-hover:rotate-[180deg]" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2L2 22h20L12 2zm0 5.5l5.5 11h-11L12 7.5z"></path>
+            </svg>
+            <span class="text-sm font-semibold font-en tracking-[0.2em] text-white uppercase transition-colors group-hover:text-chase-gold">SnowJourney</span>
+        </div>
+
+        <div class="flex items-center gap-8">
+            <nav id="main-nav" class="hidden md:flex space-x-8 text-xs font-semibold tracking-widest uppercase font-en">
+                <a href="#plans" class="text-gray-300 hover:text-white transition relative py-1 group">
+                    <span data-i18n="navPlans">費用方案</span>
+                    <span class="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-[2px] bg-chase-gold transition-all duration-300 group-hover:w-full"></span>
+                </a>
+                <a href="#options" class="text-gray-300 hover:text-white transition relative py-1 group">
+                    <span data-i18n="navOptions">加值服務</span>
+                    <span class="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-[2px] bg-chase-gold transition-all duration-300 group-hover:w-full"></span>
+                </a>
+                <a href="#reservation" class="text-gray-300 hover:text-white transition relative py-1 group">
+                    <span data-i18n="navBook">線上預約</span>
+                    <span class="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-[2px] bg-chase-gold transition-all duration-300 group-hover:w-full"></span>
+                </a>
+            </nav>
+            
+            <div class="hidden md:block h-4 w-[1px] bg-white/10"></div>
+
+            <div class="flex items-center gap-4">
+                <a href="#reservation" class="bg-chase-gold hover:bg-opacity-95 hover:scale-105 active:scale-95 text-chase-dark text-xs font-semibold py-2 px-5 rounded-full tracking-widest transition-all duration-200 shadow-md shadow-chase-gold/10" data-i18n="navBook">線上預約</a>
+
+                <div class="bg-chase-dark/80 p-0.5 rounded-lg border border-white/10 flex gap-0.5 text-[10px] shadow-inner font-medium font-en">
+                    <button id="lang-btn-en" class="px-2.5 py-1 rounded-md transition-all duration-200 text-gray-400 hover:text-white">English</button>
+                    <button id="lang-btn-zh" class="px-2.5 py-1 rounded-md transition-all duration-200 bg-chase-gold text-chase-dark">繁體中文</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="relative h-[88vh] flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <img src="https://www.mountainwatch.com/wp-content/uploads/2019/09/kagura_img01.jpg" class="w-full h-full object-cover opacity-40" alt="SnowJourney Hero">
+            <div class="absolute inset-0 bg-gradient-to-t from-chase-dark via-chase-dark/40 to-transparent"></div>
+        </div>
+        
+        <div class="relative z-10 w-full text-center px-4">
+            <div class="inline-flex items-center gap-2 mb-6 bg-chase-gold/20 border border-chase-gold/30 px-3 py-1 rounded-full backdrop-blur-sm">
+                <span class="w-2 h-2 rounded-full bg-chase-gold animate-pulse"></span>
+                <p class="font-bold tracking-widest text-[10px] font-en text-chase-gold">2026-2027 WINTER SEASON</p>
+            </div>
+            <h1 class="text-3xl font-black tracking-widest leading-tight text-white mb-4 font-en">
+                Ski & Snowboard<br><span class="text-chase-gold">Private Lessons</span>
+            </h1>
+            <p class="text-chase-gold font-bold text-sm tracking-wide mb-8 max-w-md mx-auto" data-i18n="heroSub">
+                您只需人到即可，其他一切我們都為您準備妥當。
+            </p>
+            <a href="#plans" class="inline-block border border-chase-gold text-chase-gold font-bold text-xs tracking-widest py-3.5 px-8 rounded-full bg-chase-dark/40 backdrop-blur-sm transition" data-i18n="heroBtn">探索頂級課程方案</a>
+        </div>
+    </section>
+
+    <section class="py-16 px-4 max-w-xl mx-auto text-center border-b border-white/5">
+        <div class="fade-in-up">
+            <h2 class="text-chase-gold font-en text-xs font-bold tracking-widest mb-3">ABOUT LESSONS</h2>
+            <p class="text-xl font-bold leading-relaxed mb-6" data-i18n="aboutTitle">專屬指導，開啟屬於您的純粹雪季。</p>
+            <p class="text-gray-400 text-xs leading-relaxed text-left bg-white/5 p-5 rounded-2xl border border-white/5" data-i18n="aboutDesc">
+                從初學者到滑雪高手，專屬教練為您提供貼心的一對一指導。也非常歡迎與家人、朋友一同團體報名（每組最多 4 人，不額外加收費用）！
+            </p>
+        </div>
+    </section>
+
+    <section id="plans" class="py-16 px-4 max-w-6xl mx-auto">
+        <div class="text-center mb-12 fade-in-up">
+            <h2 class="text-2xl font-black text-white tracking-wider" data-i18n="plansTitle">私人課程費用方案</h2>
+            <p class="text-[11px] text-chase-gold uppercase tracking-widest mt-1" data-i18n="plansSub">每組最多 4 人・不額外加收費用</p>
+        </div>
+
+        <div id="plans-container" class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+            </div>
+
+        <div id="plan-note" class="mt-8 max-w-xl mx-auto bg-white/5 p-5 rounded-2xl border border-white/5 text-xs text-gray-400 leading-relaxed fade-in-up"></div>
+    </section>
+
+    <section id="options" class="py-16 bg-chase-dark/60 border-y border-white/5">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="text-center mb-10 fade-in-up">
+                <span class="bg-chase-gold/10 text-chase-gold text-[10px] font-bold px-3 py-1 rounded-full tracking-widest uppercase font-en">Option Services</span>
+                <h3 class="text-2xl font-black text-white mt-3" data-i18n="optionsTitle">於 BOO Sports 租借並享免費接送</h3>
+                <p class="text-xs text-gray-400 mt-3 leading-relaxed max-w-xl mx-auto" data-i18n="optionsDesc">
+                    凡是在我們合作店家租借雪具的旅客，即可免費享受往返雪場的專車接送服務。課程結束後亦會安全送您返回指定飯店。
+                </p>
+            </div>
+
+            <div class="relative grid grid-cols-1 md:grid-cols-4 gap-0 border border-white/10 rounded-2xl overflow-hidden bg-chase-dark/40 backdrop-blur-sm shadow-xl mb-10 fade-in-up">
+                <div class="absolute inset-0 z-0 pointer-events-none">
+                    <img src="https://media.vogue.com.tw/photos/678621a10b385cc58c8ebbec/master/w_1600%2Cc_limit/%25E4%25BA%258C%25E4%25B8%2596%25E5%258F%25A4%25E6%2596%25B0%25E9%259B%25AA%25E8%25B0%25B7%25E6%25BB%2591%25E9%259B%25AA%25E5%25A0%25B4%2520(Niseko).jpg" class="w-full h-full object-cover opacity-10 mix-blend-overlay" alt="SnowBackground">
+                </div>
+                <div class="p-6 border-b md:border-b-0 md:border-r border-white/5 bg-white/5 relative z-10">
+                    <div class="text-xs font-black text-chase-gold font-en mb-3">01</div>
+                    <h4 class="font-bold text-white mb-2 text-sm tracking-wide" data-i18n="step1Title">合作店家租借</h4>
+                    <p class="text-xs text-gray-400 leading-relaxed" data-i18n="step1Desc">領取好完整雪具後，聯絡我們的人員</p>
+                </div>
+                <div class="p-6 border-b md:border-b-0 md:border-r border-white/5 relative z-10">
+                    <div class="text-xs font-black text-chase-gold font-en mb-3">02</div>
+                    <h4 class="font-bold text-white mb-2 text-sm tracking-wide" data-i18n="step2Title">接送專車迎接</h4>
+                    <p class="text-xs text-gray-400 leading-relaxed" data-i18n="step2Desc">前往您指定的飯店或地點迎接您</p>
+                </div>
+                <div class="p-6 border-b md:border-b-0 md:border-r border-white/5 bg-white/5 relative z-10">
+                    <div class="text-xs font-black text-chase-gold font-en mb-3">03</div>
+                    <h4 class="font-bold text-white mb-2 text-sm tracking-wide" data-i18n="step3Title">展開精彩課程</h4>
+                    <p class="text-xs text-gray-400 leading-relaxed" data-i18n="step3Desc">抵達滑雪場後，立刻跟著教練開始練習</p>
+                </div>
+                <div class="p-6 relative z-10">
+                    <div class="text-xs font-black text-chase-gold font-en mb-3">04</div>
+                    <h4 class="font-bold text-white mb-2 text-sm tracking-wide" data-i18n="step4Title">接送返回飯店</h4>
+                    <p class="text-xs text-gray-400 leading-relaxed" data-i18n="step4Desc">課程結束後，專車送您返回飯店或起點</p>
+                </div>
+            </div>
+
+            <div class="text-center fade-in-up">
+                <img src="https://snowjourneyjapan.com/wp-content/uploads/2026/06/スクリーンショット-2026-05-11-22.25.33.png" alt="BOO SPORTS" class="w-32 h-auto mx-auto rounded-xl border border-white/10 shadow-lg">
+                <p class="text-[10px] text-gray-500 mt-2" data-i18n="optionsNote">※僅限使用合作店家服務時適用</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="reservation" class="py-20 px-4 bg-gradient-to-b from-chase-dark to-[#050d18] text-white">
+        <div class="max-w-xl mx-auto text-center">
+            <h3 class="text-xl font-bold tracking-wider mb-2" data-i18n="reserveTitle">開啟屬於你的滑雪旅程</h3>
+            <p class="text-[11px] text-chase-gold uppercase tracking-widest mb-8 font-en">Make This Season Yours</p>
+            <p class="text-xs text-gray-400 mb-6 max-w-md mx-auto leading-relaxed" data-i18n="reserveDesc">
+                請點擊下方按鈕填寫官方預約確認表。收到您的申請後，專屬客服將於 24 小時內與您聯繫並確認課表時段。
+            </p>
+            
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-6 shadow-2xl">
+                <div class="mb-5 py-3 px-4 bg-chase-dark/80 rounded-xl border border-chase-gold/20 text-left">
+                    <span class="text-[10px] text-chase-gold font-bold tracking-widest block mb-1" data-i18n="reserveStatusLabel">📌 當前選取的預約項目</span>
+                    <p id="selected-plan-text" class="text-xs font-bold text-gray-300">請從上方挑選您的課程時數方案...</p>
+                </div>
+                <button id="submit-btn" class="w-full bg-chase-gold hover:bg-opacity-95 text-chase-dark text-xs font-semibold py-4 px-6 rounded-xl tracking-widest transition shadow-lg transform active:scale-95" data-i18n="reserveBtn">
+                    前往填寫官方預約確認表
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-[#050d18] py-8 text-center text-[11px] text-gray-600 border-t border-white/5">
+        <p class="font-en text-sm font-semibold tracking-widest text-white/20 mb-3 uppercase">SnowJourney</p>
+        <p>© 2026 SnowJourney Japan. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        // --- 飄雪特效 ---
+        const canvas = document.createElement('canvas');
+        canvas.id = 'snow';
+        document.body.appendChild(canvas);
+        const ctx = canvas.getContext('2d');
+        let W, H, flakes = [];
+        function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resize); resize();
+        for(let i = 0; i < 100; i++) flakes.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2.5 + 0.5, s: Math.random() * 1 + 0.5, o: Math.random() * 0.5 + 0.1 });
+        function snowLoop() {
+            ctx.clearRect(0, 0, W, H);
+            flakes.forEach(f => { f.y += f.s; if(f.y > H) f.y = -5; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fillStyle = `rgba(255, 255, 255, ${f.o})`; ctx.fill(); });
+            requestAnimationFrame(snowLoop);
+        }
+        snowLoop();
+
+        // --- 動畫觸發 ---
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => { if(entry.isIntersecting) { entry.target.classList.add('on'); observer.unobserve(entry.target); } });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.fu').forEach(el => observer.observe(el));
+        const PLANS_DATA = [
+            { id: 2, titleZh: '2 小時 初學單純體驗', titleEn: '2 Hours Private Lesson', tagZh: 'Intro Plan', tagEn: 'Intro Plan', price: 24000, featuresZh: ['適合初次滑雪、純體驗、想拍照打卡的旅客', '精緻短時數，著重基本平衡與安全跌倒防護教學', '教練全程貼心陪伴，享受無壓力的銀白雪景'], featuresEn: ['Perfect for complete beginners to taste the snow safely', 'Focus on basic balance and equipment handling', 'Full personal care with zero pressure'] },
+            { id: 3, titleZh: '3 小時 深度核心指導', titleEn: '3 Hours Private Lesson', tagZh: 'Core Plan', tagEn: 'Core Plan', price: 34000, featuresZh: ['精準半日特訓（不含午休），學習效率最高的黃金時數', '針對核心姿勢、速度控制進行深度修正，打穩根基', '依個人進度循序漸進，讓您在短時間內能安全自主滑行'], featuresEn: ['Half-day intensive course without lunch break', 'Build a strong foundation and control your speed', 'Personalized step-by-step guidance for steady progress'], isPopular: true },
+            { id: 4, titleZh: '4 小時 橫跨上下午', titleEn: '4 Hours Private Lesson', tagZh: 'Smart Plan', tagEn: 'Smart Plan', price: 44000, featuresZh: ['時間橫跨上下午，中間可安排午餐休息，兼顧體力', '充足的練習時間，在教練帶領下挑戰更高、更美的綠道', '最具性價比的方案，非常適合親友、家庭一同報名'], featuresEn: ['Flexible full-day split course with a comfortable break', 'Ample slope time to practice and unlock higher lifts', 'Perfect for family groups to learn at an enjoyable pace'] },
+            { id: 5, titleZh: '5 小時 技術突破瓶頸', titleEn: '5 Hours Private Lesson', tagZh: 'Pro Plan', tagEn: 'Pro Plan', price: 60000, featuresZh: ['針對有滑雪經驗、想突破現有技術瓶頸的滑雪者設計', '指定高級頂尖教練，透過即時動作動態影像分析進行微調', '全面涵蓋並指導進階轉彎、Carving 或是多變地形適應'], featuresEn: ['Designed for advanced riders looking to upgrade skills', 'Video review and detailed posture analysis on slopes', 'Unlock styling, carving, or diverse snowy terrains'] },
+            { id: 6, titleZh: '6 小時 全天尊榮特訓', titleEn: '6 Hours Private Lesson', tagZh: 'VIP Elite Plan', tagEn: 'VIP Elite Plan', price: 70000, featuresZh: ['高強度 6 小時全日陪伴（含 1 小時與教練共進午餐休息）', '課前量身設計專屬每日教案，帶您安全解鎖探索整座雪山', '從觀念建立到高階動作特訓，全天候沉浸式指導，進步最有感'], featuresEn: ['Complete 6 hours instruction with 1 hour flexible lunch break', 'Maximize your holiday by exploring the entire mountain safely', 'Full immersion from basics to high-level technical mastering'], isVIP: true }
+        ];
+
+        const i18n = {
+            zh: {
+                navPlans: '費用方案', navOptions: '加值服務', navBook: '線上預約',
+                heroSub: '您只需人到即可，其他一切我們都為您準備妥當。', heroBtn: '探索頂級課程方案',
+                aboutTitle: '專屬指導，開啟屬於您的純粹雪季。', aboutDesc: '從初學者到滑雪高手，專屬教練為您提供貼心的一對一指導。也非常歡迎與家人、朋友一同團體報名（每組最多 4 人，不額外加收費用）！',
+                plansTitle: '私人課程費用方案', plansSub: '每組最多 4 人・不額外加收費用',
+                optionsTitle: '於 BOO Sports 租借並享免費接送', optionsDesc: '凡是在我們合作店家租借雪具的旅客，即可免費享受往返雪場的專車接送服務。課程結束後亦會安全送您返回指定飯店。',
+                step1Title: '合作店家租借', step1Desc: '領取好完整雪具後，聯絡我們的人員',
+                step2Title: '接送專車迎接', step2Desc: '前往您指定的飯店或地點迎接您',
+                step3Title: '展開精彩課程', step3Desc: '抵達滑雪場後，立刻跟著教練開始練習',
+                step4Title: '接送返回飯店', step4Desc: '課程結束後，專車送您返回飯店或起點',
+                optionsNote: '※僅限使用合作店家服務時適用',
+                reserveTitle: '開啟屬於你的滑雪旅程', reserveDesc: '請點擊下方按鈕填寫官方預約確認表。收到您的申請後，專屬客服將於 24 小時內與您聯繫並確認課表時段。',
+                reserveStatusLabel: '📌 當前選取的預約項目', reserveBtn: '前往填寫官方預約確認表',
+                note: `※ 費用均為每組（最多 4 人）的含稅價格，不會因為人數增加而產生額外費用。<br>※ 雪票與雪具租借不包含在費用內，需請您自行另備。`,
+                defaultStatus: '請從上方挑選您的課程時數方案...', locked: '已為您鎖定 ', suffix: ' 小時 私人專屬指導'
+            },
+            en: {
+                navPlans: 'Lesson Plans', navOptions: 'Options', navBook: 'Book Now',
+                heroSub: 'Just bring yourself — everything else is provided.', heroBtn: 'EXPLORE LESSON PLANS',
+                aboutTitle: 'Tailored Instruction for Your Perfect Journey', aboutDesc: 'From beginners to advanced, our dedicated instructors provide personalized, step-by-step support. Families and friends are welcome to join as a group (up to 4 people)!',
+                plansTitle: 'Private Lesson Rates', plansSub: 'Flat Rates Up to 4 People per Group',
+                optionsTitle: 'Rent at BOO Sports & Ride Free', optionsDesc: 'For guests renting equipment from our partner shops, we offer complimentary shuttle service directly to the slopes and back to your hotel afterward.',
+                step1Title: 'Rent from Partner', step1Desc: 'Contact our staff after picking up your gear',
+                step2Title: 'Shuttle Pickup', step2Desc: 'We will pick you up at your specified hotel/location',
+                step3Title: 'Lesson Starts', step3Desc: 'Head straight to the snow slopes and start learning',
+                step4Title: 'Shuttle Return', step4Desc: 'We drive you safely back to your starting point/hotel',
+                optionsNote: '*When using partner shop',
+                reserveTitle: 'Secure Your Private Lesson', reserveDesc: 'Please click below to fill out the official reservation form. We will confirm your instructor availability within 24 hours.',
+                reserveStatusLabel: '📌 CURRENTLY SELECTED PLAN', reserveBtn: 'GO TO OFFICIAL REGISTRATION FORM',
+                note: `* All prices are flat rates per group (up to 4 people), inclusive of tax. No extra charge for additional group members.<br>* Lift passes and rental equipment are not included. Please arrange them separately.`,
+                defaultStatus: 'Please select a lesson plan from above...', locked: 'Locked in: ', suffix: ' Hours Private Lesson'
+            }
+        };
+
+        let currentLang = 'zh';
+        let selectedPlanId = null;
+
+        function renderPlans() {
+            const container = document.getElementById('plans-container');
+            container.innerHTML = PLANS_DATA.map(plan => {
+                const isSelected = selectedPlanId === plan.id;
+                const title = currentLang === 'zh' ? plan.titleZh : plan.titleEn;
+                const tag = currentLang === 'zh' ? plan.tagZh : plan.tagEn;
+                const features = currentLang === 'zh' ? plan.featuresZh : plan.featuresEn;
+                const btnText = isSelected ? (currentLang === 'zh' ? '✓ 已鎖定此時數' : '✓ SELECTED') : (currentLang === 'zh' ? '選擇此方案' : 'SELECT THIS PLAN');
+                
+                let cardClass = "bg-white/5 border border-white/10 p-6 rounded-2xl shadow-xl flex flex-col justify-between transition-all duration-300 hover:-translate-y-2 hover:border-chase-gold/50 relative";
+                if (isSelected) cardClass = "bg-white/10 border-chase-gold ring-2 ring-chase-gold p-6 rounded-2xl shadow-xl flex flex-col justify-between transition-all duration-300 relative";
+                else if (plan.isPopular) cardClass = "bg-white/5 border-2 border-chase-gold/40 md:scale-[1.03] p-6 rounded-2xl shadow-2xl flex flex-col justify-between relative transition-all duration-300 hover:-translate-y-2 hover:border-chase-gold z-10";
+
+                let tagClass = "text-[10px] bg-chase-gold/20 text-chase-gold font-bold px-2.5 py-1 rounded-full uppercase tracking-wider font-en";
+                if (plan.isVIP) tagClass = "text-[10px] bg-blue-500/20 text-blue-400 font-bold px-2.5 py-1 rounded-full uppercase tracking-wider font-en";
+
+                return `
+                    <div class="${cardClass}">
+                        ${plan.isPopular ? `
+                        <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-chase-gold to-[#e0b384] text-chase-dark text-[9px] font-black px-4 py-1 rounded-full tracking-widest uppercase shadow-md flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-chase-dark animate-pulse"></span>
+                            <span>${currentLang === 'zh' ? '人氣第一推薦' : 'POPULAR'}</span>
+                        </div>` : ''}
+                        <div>
+                            <span class="${tagClass}">${tag}</span>
+                            <h3 class="text-lg font-bold text-white mt-3">${title}</h3>
+                            <div class="flex items-baseline gap-1 my-3 text-chase-gold">
+                                <span class="text-3xl font-black font-en">¥${plan.price.toLocaleString()}</span><span class="text-xs">${currentLang === 'zh' ? '（含稅）' : ' (Tax Incl.)'}</span>
+                            </div>
+                            <ul class="space-y-2 text-xs text-gray-300 border-t border-white/5 pt-4">
+                                ${features.map(f => `<li class="flex items-start gap-2"><span class="text-[#c89664]">✦</span> <span>${f}</span></li>`).join('')}
+                            </ul>
+                        </div>
+                        <button onclick="selectPlan(${plan.id})" class="block w-full text-center mt-6 py-3 rounded-xl font-semibold text-xs tracking-widest transition-all duration-200 ${isSelected ? 'bg-chase-gold text-chase-dark pointer-events-none' : 'border border-chase-gold/40 bg-white/5 text-chase-gold hover:bg-chase-gold hover:text-chase-dark'}" ${isSelected ? 'disabled' : ''}>${btnText}</button>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('plan-note').innerHTML = i18n[currentLang].note;
+        }
+
+        function selectPlan(id) {
+            selectedPlanId = id;
+            renderPlans();
+            updateStatusText();
+            document.getElementById('reservation').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function updateStatusText() {
+            const statusText = document.getElementById('selected-plan-text');
+            if (selectedPlanId === null) {
+                statusText.textContent = i18n[currentLang].defaultStatus;
+            } else {
+                statusText.innerHTML = `${i18n[currentLang].locked}<span class="text-chase-gold font-bold">${selectedPlanId}${i18n[currentLang].suffix}</span>`;
+            }
+        }
+
+        function changeLanguage(lang) {
+            currentLang = lang;
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (i18n[lang][key]) el.textContent = i18n[lang][key];
+            });
+
+            renderPlans();
+            updateStatusText();
+
+            const btnEn = document.getElementById('lang-btn-en');
+            const btnZh = document.getElementById('lang-btn-zh');
+            if (lang === 'zh') {
+                btnZh.className = "px-2.5 py-1 rounded-md transition-all duration-200 bg-chase-gold text-chase-dark";
+                btnEn.className = "px-2.5 py-1 rounded-md transition-all duration-200 text-gray-400 hover:text-white";
+            } else {
+                btnEn.className = "px-2.5 py-1 rounded-md transition-all duration-200 bg-chase-gold text-chase-dark";
+                btnZh.className = "px-2.5 py-1 rounded-md transition-all duration-200 text-gray-400 hover:text-white";
+            }
+        }
+
+        document.getElementById('submit-btn').addEventListener('click', () => {
+            const baseFormUrl = "https://docs.google.com/forms/d/e/1FAIpQLSfuuZKpjSdhK_Gu1z5RxvnGWYrIIO3hco12ES7Qnp6yacG5EQ/viewform";
+            const targetEntryId = "entry.52584920";
+            let finalUrl = baseFormUrl;
+            
+            if (selectedPlanId !== null) {
+                const activePlan = PLANS_DATA.find(p => p.id === selectedPlanId);
+                const exactFormValue = `${activePlan.id} hours ¥${activePlan.price.toLocaleString()}`;
+                finalUrl += `?${targetEntryId}=${encodeURIComponent(exactFormValue)}`;
+            }
+            
+            const newWindow = window.open(finalUrl, '_blank', 'noopener,noreferrer');
+            if (newWindow) newWindow.opener = null;
+        });
+
+        document.getElementById('lang-btn-en').addEventListener('click', () => changeLanguage('en'));
+        document.getElementById('lang-btn-zh').addEventListener('click', () => changeLanguage('zh'));
+
+        document.addEventListener("DOMContentLoaded", function() {
+            changeLanguage('zh');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.05 });
+            document.querySelectorAll('.fade-in-up').forEach(el => observer.observe(el));
+        });
+    </script>
+</body>
+</html>
